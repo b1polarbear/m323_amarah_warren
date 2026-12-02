@@ -2,79 +2,78 @@
 // Task: Ownership and borrowing, with examples.
 // Show a move, an immutable borrow, a mutable borrow, and one compile error you deliberately provoked.
 
-// MOVE (birthday gift): takes ownership of the String.
-pub fn wrap_gift(gift: String) -> String {
-    format!("Wrapped gift: {}", gift)
+// Move - Transfers ownership
+pub fn move_example() -> String {
+    let book = String::from("Harry Potter");
+    let friend = book;
+
+    // COMPILE ERROR E0382: book no longer owns the value
+    // println!("{}", book);
+
+    friend
 }
 
-// IMMUTABLE BORROW (ice skates): reads with &str, the caller keeps the text.
-pub fn skate_summary(model: &str, hours: u32) -> String {
-    format!("{} for {} hour(s)", model, hours)
+// Immutable borrow - Read without taking ownership
+pub fn immutable_borrow(book: &String) -> usize {
+    book.len()
 }
 
-// MUTABLE BORROW (bike): &mut lets us change the bike.
-pub struct Bike {
-    pub seat_height: u32,
+// Mutable borrow - Change without taking ownership
+pub fn mutable_borrow(book: &mut String) {
+    book.push_str(" - Volume 2");
 }
 
-// NOT PURE: changes the bike we were given.
-pub fn adjust_seat(bike: &mut Bike, new_height: u32) {
-    bike.seat_height = new_height;
-}
+// Note: Multiple immutable borrows are allowed, but only one mutable borrow can be active at a time.
+// Borrowing does not transfer ownership.
 
 pub fn run() {
-    println!("\nCompetence 2a Beginner");
+    println!("\nCompetence 2A-Beginner");
     println!("----------------------");
 
-    println!("\nMove - Birthday gift (ownership is handed over)");
-    println!("-----------------------------------------------");
+    println!("\nMove - Transfers ownership");
+    println!("---------------------------------------");
 
-    let gift = String::from("book");
-    println!("{}", wrap_gift(gift));
-    // println!("{}", gift); // would NOT compile: gift was moved
+    println!("Friend owns: {}", move_example());
 
-    println!("---------------------------------------------");
+    println!("\nImmutable Borrow - Read only");
+    println!("---------------------------------------");
 
-    println!("\nImmutable borrow - Ice skates (read, then give back)");
-    println!("-----------------------------------------------------");
+    let book = String::from("Harry Potter");
 
-    let model = String::from("Size 42 skates");
-    println!("{}", skate_summary(&model, 2));
-    println!("Still ours after borrowing: {}", model);
+    println!("Length: {}", immutable_borrow(&book));
+    println!("I still own: {}", book);
 
-    println!("-----------------------------------------------------");
+    println!("\nMutable Borrow - Read and change");
+    println!("---------------------------------------");
 
-    println!("\nMutable borrow - Bike (you may change it)");
-    println!("-----------------------------------------");
+    let mut book = String::from("Harry Potter");
 
-    let mut bike = Bike { seat_height: 60 };
-    println!("Seat height before: {}", bike.seat_height);
-    adjust_seat(&mut bike, 75);
-    println!("Seat height after: {}", bike.seat_height);
+    mutable_borrow(&mut book);
 
-    println!("-----------------------------------------");
+    println!("Updated book: {}", book);
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+// Test Move
+#[test]
+fn test_move() {
+    assert_eq!(move_example(), "Harry Potter");
+}
 
-    #[test]
-    fn wrap_gift_returns_new_text() {
-        assert_eq!(wrap_gift(String::from("book")), "Wrapped gift: book");
-    }
+// Test Immutable Borrow
+#[test]
+fn test_immutable_borrow() {
+    let book = String::from("Harry Potter");
 
-    #[test]
-    fn skate_summary_keeps_model() {
-        let model = String::from("Size 42");
-        assert_eq!(skate_summary(&model, 2), "Size 42 for 2 hour(s)");
-        assert_eq!(model, "Size 42"); // still ours after the borrow
-    }
+    assert_eq!(immutable_borrow(&book), 12);
+    assert_eq!(book, "Harry Potter");
+}
 
-    #[test]
-    fn adjust_seat_changes_bike() {
-        let mut bike = Bike { seat_height: 60 };
-        adjust_seat(&mut bike, 75);
-        assert_eq!(bike.seat_height, 75);
-    }
+// Test Mutable Borrow
+#[test]
+fn test_mutable_borrow() {
+    let mut book = String::from("Harry Potter");
+
+    mutable_borrow(&mut book);
+
+    assert_eq!(book, "Harry Potter - Volume 2");
 }
