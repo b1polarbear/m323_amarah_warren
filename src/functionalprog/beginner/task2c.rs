@@ -2,60 +2,57 @@
 // Task: Higher-order functions, with an example:
 // map / filter / fold from the iterator API.
 
-// Pure Function - Transforms each element
-pub fn map_example(numbers: &[i32]) -> Vec<i32> {
-    numbers.iter().map(|x| x * 2).collect()
+const MIN_SCORE: i32 = 100;
+const BONUS: i32 = 50;
+
+// FILTER: keep only the scores that qualify for a bonus.
+pub fn qualifying_scores(scores: &[i32]) -> Vec<i32> {
+    scores
+        .iter()
+        .copied()
+        .filter(|&score| score >= MIN_SCORE)
+        .collect()
 }
 
-// Pure Function - Keeps only even numbers
-pub fn filter_example(numbers: &[i32]) -> Vec<i32> {
-    numbers.iter().copied().filter(|x| x % 2 == 0).collect()
+// MAP: add the bonus to each qualifying score.
+pub fn add_bonuses(scores: &[i32]) -> Vec<i32> {
+    scores.iter().map(|&score| score + BONUS).collect()
 }
 
-// Pure Function - Combines elements into one result
-pub fn fold_example(numbers: &[i32]) -> i32 {
-    numbers.iter().fold(0, |acc, x| acc + x)
+// FOLD: start at zero and add each score to the running total.
+pub fn total_score(scores: &[i32]) -> i32 {
+    scores.iter().fold(0, |total, &score| total + score)
 }
-
-// Note: map, filter and fold are higher-order functions
-// because they accept other functions as input.
 
 pub fn run() {
-    println!("\nCompetence 2C-Beginner");
-    println!("----------------------");
+    println!("-----------------------");
+    println!("Competence 2C-Beginner");
+    println!("-----------------------");
 
-    let numbers = vec![1, 2, 3, 4, 5];
+    let scores = [80, 100, 120];
+    println!("\nRound scores: {scores:?}");
 
-    println!("Original numbers: {:?}", numbers);
+    let qualifying = qualifying_scores(&scores);
+    println!("After filter: {qualifying:?}");
 
-    println!("\nMap - Transform elements");
-    println!("---------------------------------------");
+    let rewarded = add_bonuses(&qualifying);
+    println!("After map: {rewarded:?}");
 
-    println!("{:?}", map_example(&numbers));
-
-    println!("\nFilter - Keep matching elements");
-    println!("---------------------------------------");
-
-    println!("{:?}", filter_example(&numbers));
-
-    println!("\nFold - Combine elements");
-    println!("---------------------------------------");
-
-    println!("{}", fold_example(&numbers));
+    let total = total_score(&rewarded);
+    println!("After fold: {total}");
 }
 
-// Test Pure Functions
-#[test]
-fn test_map() {
-    assert_eq!(map_example(&[1, 2, 3]), vec![2, 4, 6]);
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-#[test]
-fn test_filter() {
-    assert_eq!(filter_example(&[1, 2, 3, 4]), vec![2, 4]);
-}
+    #[test]
+    fn reward_includes_the_minimum_score() {
+        let qualifying = qualifying_scores(&[80, 100, 120]);
+        assert_eq!(qualifying, vec![100, 120]);
 
-#[test]
-fn test_fold() {
-    assert_eq!(fold_example(&[1, 2, 3, 4, 5]), 15);
+        let rewarded = add_bonuses(&qualifying);
+        assert_eq!(rewarded, vec![150, 170]);
+        assert_eq!(total_score(&rewarded), 320);
+    }
 }
