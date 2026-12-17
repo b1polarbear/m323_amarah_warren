@@ -2,78 +2,53 @@
 // Task: Ownership and borrowing, with examples.
 // Show a move, an immutable borrow, a mutable borrow, and one compile error you deliberately provoked.
 
-// Move - Transfers ownership
-pub fn move_example() -> String {
-    let book = String::from("Harry Potter");
-    let friend = book;
-
-    // COMPILE ERROR E0382: book no longer owns the value
-    // println!("{}", book);
-
-    friend
+// MOVE: takes ownership of the finished shopping list
+pub fn submit_list(list: String) {
+    println!("Submitted shopping list: {list}");
 }
 
-// Immutable borrow - Read without taking ownership
-pub fn immutable_borrow(book: &String) -> usize {
-    book.len()
+// IMMUTABLE BORROW: read the shopping list
+pub fn show_list(list: &String) {
+    println!("Shopping list: {list}");
 }
 
-// Mutable borrow - Change without taking ownership
-pub fn mutable_borrow(book: &mut String) {
-    book.push_str(" - Volume 2");
+// MUTABLE BORROW: edit the shopping list
+pub fn add_item(list: &mut String, item: &str) {
+    list.push_str(", ");
+    list.push_str(item);
 }
-
-// Note: Multiple immutable borrows are allowed, but only one mutable borrow can be active at a time.
-// Borrowing does not transfer ownership.
 
 pub fn run() {
-    println!("\nCompetence 2A-Beginner");
-    println!("----------------------");
+    println!("-----------------------");
+    println!("Competence 2A-Beginner");
+    println!("-----------------------");
 
-    println!("\nMove - Transfers ownership");
-    println!("---------------------------------------");
+    let mut shopping_list = String::from("Milk");
 
-    println!("Friend owns: {}", move_example());
+    println!("\nImmutable borrow: read the list.");
+    show_list(&shopping_list);
 
-    println!("\nImmutable Borrow - Read only");
-    println!("---------------------------------------");
+    println!("\nMutable borrow: add bread, then read the updated list.");
+    add_item(&mut shopping_list, "bread");
+    show_list(&shopping_list);
 
-    let book = String::from("Harry Potter");
+    println!("\nMove: hand over the finished list.");
+    submit_list(shopping_list);
 
-    println!("Length: {}", immutable_borrow(&book));
-    println!("I still own: {}", book);
-
-    println!("\nMutable Borrow - Read and change");
-    println!("---------------------------------------");
-
-    let mut book = String::from("Harry Potter");
-
-    mutable_borrow(&mut book);
-
-    println!("Updated book: {}", book);
+    // COMPILE ERROR: uncomment to trigger E0382 (borrow of moved value).
+    // show_list(&shopping_list);
 }
 
-// Test Move
-#[test]
-fn test_move() {
-    assert_eq!(move_example(), "Harry Potter");
-}
+#[cfg(test)]
+mod tests {
+    use super::add_item;
 
-// Test Immutable Borrow
-#[test]
-fn test_immutable_borrow() {
-    let book = String::from("Harry Potter");
+    #[test]
+    fn add_item_updates_the_shopping_list() {
+        let mut shopping_list = String::from("Milk");
 
-    assert_eq!(immutable_borrow(&book), 12);
-    assert_eq!(book, "Harry Potter");
-}
+        add_item(&mut shopping_list, "bread");
 
-// Test Mutable Borrow
-#[test]
-fn test_mutable_borrow() {
-    let mut book = String::from("Harry Potter");
-
-    mutable_borrow(&mut book);
-
-    assert_eq!(book, "Harry Potter - Volume 2");
+        assert_eq!(shopping_list, "Milk, bread");
+    }
 }
